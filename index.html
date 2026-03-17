@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meka Petrol Opet Sivas - Dijital Lansman & GEO Stratejisi</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Kurumsal Opet Fontu Entegrasyonu */
+        @font-face {
+            font-family: 'OpetTr';
+            src: url('OpetTRA 2.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* Opet Corporate Colors & Dark Theme Variables */
+        :root {
+            --opet-blue: #0033A0;
+            --opet-blue-light: #2563EB;
+            --opet-yellow: #FFC627;
+            --opet-blue-glow: rgba(37, 99, 235, 0.4);
+            --opet-yellow-glow: rgba(255, 198, 39, 0.3);
+            --bg-dark: #0B1120;
+            --bg-darker: #040814;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: radial-gradient(circle at top right, #111827, var(--bg-dark), var(--bg-darker));
+            color: #E2E8F0; 
+            min-height: 100vh;
+        }
+        
+        /* Opet Kurumsal Fontunu Başlıklara Uygulama */
+        h1, h2, h3, .font-brand { 
+            font-family: 'OpetTr', sans-serif; 
+            letter-spacing: 0.03em; 
+        }
+        
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-nav {
+            background: rgba(4, 8, 20, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border-color: rgba(255, 198, 39, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px -5px var(--opet-blue-glow);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 40vh;
+            max-height: 400px;
+            min-height: 300px;
+        }
+
+        /* Corporate Active Tab - Dark Mode */
+        .tab-btn {
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: #94A3B8;
+            transition: all 0.3s ease;
+        }
+        .tab-btn:hover {
+            color: #F8FAFC;
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid var(--opet-yellow);
+            color: var(--opet-yellow);
+            text-shadow: 0 0 10px var(--opet-yellow-glow);
+        }
+
+        /* Timeline Dots for Dark Mode */
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: 12px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--bg-dark);
+            border: 2px solid var(--opet-yellow);
+            box-shadow: 0 0 10px var(--opet-yellow-glow);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .text-opet-blue { color: var(--opet-blue-light); }
+        .text-opet-yellow { color: var(--opet-yellow); }
+        .bg-opet-blue { background-color: var(--opet-blue); }
+        .bg-opet-yellow { background-color: var(--opet-yellow); }
+        
+        /* Glowing text effects */
+        .text-glow-yellow { text-shadow: 0 0 15px rgba(255, 198, 39, 0.5); }
+        .text-glow-blue { text-shadow: 0 0 15px rgba(37, 99, 235, 0.5); }
+    </style>
+</head>
+<body class="antialiased flex flex-col">
+
+    <!-- Navbar (Glass) -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:justify-between md:h-20">
+                <div class="flex items-center justify-center md:justify-start h-16 md:h-full border-b border-white/5 md:border-none">
+                    <div class="flex items-center gap-3 group cursor-pointer">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.1)] group-hover:shadow-[0_0_20px_rgba(255,198,39,0.3)] transition-all">
+                            <div class="w-5 h-5 bg-[#E3000F] rounded-full"></div>
+                        </div>
+                        <span class="font-brand text-xl sm:text-2xl font-bold tracking-tight text-white">MEKA PETROL <span class="text-opet-yellow font-medium text-sm sm:text-lg align-middle ml-1">SİVAS</span></span>
+                    </div>
+                </div>
+                <div class="flex space-x-2 overflow-x-auto no-scrollbar items-end justify-start md:justify-end text-sm sm:text-base whitespace-nowrap px-2 pt-2 md:pt-0">
+                    <button onclick="switchTab('lansman')" id="btn-lansman" class="tab-btn active px-3 py-4 uppercase tracking-wider text-[11px] sm:text-xs">Dijital Lansman (AI)</button>
+                    <button onclick="switchTab('kurumsal')" id="btn-kurumsal" class="tab-btn px-3 py-4 uppercase tracking-wider text-[11px] sm:text-xs">Kurumsal Kurallar</button>
+                    <button onclick="switchTab('harita')" id="btn-harita" class="tab-btn px-3 py-4 uppercase tracking-wider text-[11px] sm:text-xs">Harita & SEO</button>
+                    <button onclick="switchTab('huni')" id="btn-huni" class="tab-btn px-3 py-4 uppercase tracking-wider text-[11px] sm:text-xs">Dönüşüm Hunisi</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 w-full">
+
+        <!-- VIEW: LANSMAN TAKVIMI -->
+        <section id="view-lansman" class="view-section block animate-fade-in">
+            <div class="glass p-6 sm:p-8 md:p-12">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-opet-yellow/10 border border-opet-yellow/20 text-opet-yellow font-bold text-xs uppercase tracking-widest rounded mb-6">
+                    <span class="w-2 h-2 rounded-full bg-opet-yellow animate-pulse"></span> Ön Açılış Stratejisi
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-brand text-white mb-4">"Sivas'ın 1 Numarası" Geliyor</h1>
+                <p class="text-base sm:text-lg leading-relaxed text-slate-400 mb-10 font-light max-w-3xl">
+                    Fiziksel alanımız henüz yapım aşamasında olduğu için ilk etkiyi muazzam kılmalıyız. Bu 1 aylık takvimde, <strong>yapay zekâ (AI) ile üretilmiş yüksek çözünürlüklü konsept görseller</strong> kullanılarak, rakiplerin çok ötesinde vizyoner bir istasyonun yolda olduğu algısı yaratılacaktır.
+                </p>
+
+                <!-- 1 Aylık Takvim Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- HAFTA 1 -->
+                    <div class="glass-card p-6 border-l-4 border-l-opet-blue-light relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10">
+                            <span class="font-brand text-6xl font-bold">W1</span>
+                        </div>
+                        <h3 class="font-brand text-xl text-white mb-1">1. Hafta: Gizem ve Beklenti</h3>
+                        <p class="text-xs text-slate-400 mb-6 font-light">Hedef: "Sivas'ta yepyeni bir şeyler oluyor" hissini uyandırmak.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-blue-900/50 text-blue-300 text-[10px] font-bold px-2 py-1 rounded">PZT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">Reels: Dijital Silüet <span class="text-[9px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">AI Video</span></h4>
+                                    <p class="text-xs text-slate-400">Şehrin gece ışıkları arasında parlayan fütüristik bir Opet silüeti.<br><span class="text-opet-yellow">Metin:</span> "Sivas'ta yolculuk standartları yeniden yazılıyor. Beklemede kalın."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-1 rounded">ÇAR</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">Post: Kanopi Tasarımı <span class="text-[9px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">AI Görsel</span></h4>
+                                    <p class="text-xs text-slate-400">Gece karanlığında, şık ışıklandırmasıyla göz kamaştıran görkemli bir kanopi konsepti.<br><span class="text-opet-yellow">Metin:</span> "Sadece bir istasyon değil; yeni bir mola kültürü inşa ediyoruz."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-yellow-900/50 text-yellow-500 text-[10px] font-bold px-2 py-1 rounded">CMT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1">Story: Gizemli Anket</h4>
+                                    <p class="text-xs text-slate-400">Arka planda bulanıklaştırma (blur) efekti uygulanmış bir şantiye veya konsept görseli.<br><span class="text-opet-yellow">Soru:</span> "Sivas'ın en prestijli akaryakıt istasyonu nerede yükseliyor?"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HAFTA 2 -->
+                    <div class="glass-card p-6 border-l-4 border-l-emerald-500 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10">
+                            <span class="font-brand text-6xl font-bold">W2</span>
+                        </div>
+                        <h3 class="font-brand text-xl text-white mb-1">2. Hafta: Kusursuz Hizmet Vaadi</h3>
+                        <p class="text-xs text-slate-400 mb-6 font-light">Hedef: Temizlik ve üst düzey (premium) kalite imajını zihinlere kazımak.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-blue-900/50 text-blue-300 text-[10px] font-bold px-2 py-1 rounded">PZT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">Carousel: 5 Yıldızlı Konfor <span class="text-[9px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">AI Görsel</span></h4>
+                                    <p class="text-xs text-slate-400">Beş yıldızlı otelleri aratmayan, ultra lüks ve tertemiz tuvalet konsept tasarımları.<br><span class="text-opet-yellow">Metin:</span> "Aileniz için ev konforunda hijyen, çok yakında Sivas'ta."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-1 rounded">ÇAR</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">Reels: Premium Market <span class="text-[9px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">AI Video</span></h4>
+                                    <p class="text-xs text-slate-400">Dumanı tüten taze bir kahvenin ve sıcacık kruvasanların yer aldığı sinematik bir çekim.<br><span class="text-opet-yellow">Metin:</span> "Yorgunluğunuzu alacak o enfes kahve kokusuna hazır olun."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-yellow-900/50 text-yellow-500 text-[10px] font-bold px-2 py-1 rounded">CMT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1">Story: Beklenti Anketi</h4>
+                                    <p class="text-xs text-slate-400">Kullanıcılarla doğrudan etkileşim kurmayı hedefleyen soru-cevap çıkartması kullanımı.<br><span class="text-opet-yellow">Soru:</span> "Mükemmel bir yol molasında sizin için en önemlisi hangisi? (Temizlik / Lezzet)"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HAFTA 3 -->
+                    <div class="glass-card p-6 border-l-4 border-l-opet-yellow relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 text-opet-yellow">
+                            <span class="font-brand text-6xl font-bold">W3</span>
+                        </div>
+                        <h3 class="font-brand text-xl text-white mb-1">3. Hafta: Liderlik İddiası</h3>
+                        <p class="text-xs text-slate-400 mb-6 font-light">Hedef: Sektördeki liderlik iddiasını ortaya koymak ve dijital otorite kurmak.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-1 rounded">PZT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1">Post: Marka İttifakı</h4>
+                                    <p class="text-xs text-slate-400">Opet ve Meka Petrol logolarının güçlü, altın yansımalı kurumsal tasarımı.<br><span class="text-opet-yellow">Metin:</span> "Akaryakıtta %100 Opet güvencesi, hizmette Meka Petrol kusursuzluğu."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-blue-900/50 text-blue-300 text-[10px] font-bold px-2 py-1 rounded">ÇAR</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">Reels: Rotayı Çevir <span class="text-[9px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">AI Video</span></h4>
+                                    <p class="text-xs text-slate-400">Gece Sivas yollarında ilerleyen şık araçların, tek bir parlak noktaya yöneldiği dinamik animasyon.<br><span class="text-opet-yellow">Metin:</span> "Tüm yollar en iyisine çıkacak. 1 numara olmaya geliyoruz."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-yellow-900/50 text-yellow-500 text-[10px] font-bold px-2 py-1 rounded">CMT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1">Story: Geri Sayım Kutusu</h4>
+                                    <p class="text-xs text-slate-400">Instagram geri sayım (countdown) çıkartmasının stratejik kullanımı.<br><span class="text-opet-yellow">Metin:</span> "Sivas'ta yeni bir dönem başlıyor. Hatırlatıcıyı kurun!"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HAFTA 4 -->
+                    <div class="glass-card p-6 border-l-4 border-l-[#E3000F] relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 text-white">
+                            <span class="font-brand text-6xl font-bold">W4</span>
+                        </div>
+                        <h3 class="font-brand text-xl text-white mb-1">4. Hafta: Büyük Davet</h3>
+                        <p class="text-xs text-slate-400 mb-6 font-light">Hedef: Takipçileri harekete geçirmek (CTA) ve açılışa kitle toplamak.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-1 rounded">PZT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1">Post: Dev Tipografi</h4>
+                                    <p class="text-xs text-slate-400">Arka planda estetik şantiye izlerinin, ön planda ise devasa "ÇOK YAKINDA" tipografisinin yer aldığı görsel.<br><span class="text-opet-yellow">Metin:</span> "Son hazırlıklar tamamlanıyor... Sivas'ın en yeni ve en donanımlı Opet'i kapılarını açıyor."</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-blue-900/50 text-blue-300 text-[10px] font-bold px-2 py-1 rounded">ÇAR</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">Reels: Tam Hizmet Turu <span class="text-[9px] px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">AI Video</span></h4>
+                                    <p class="text-xs text-slate-400">Hızlı kamera geçişleriyle yakıt, oto yıkama, market ve temizlik konseptlerinin akıcı bir sunumu.<br><span class="text-opet-yellow">CTA:</span> "Meka Petrol Sivas, çok yakında hizmetinizde!"</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 items-start">
+                                <div class="w-12 pt-1 text-center"><span class="bg-yellow-900/50 text-yellow-500 text-[10px] font-bold px-2 py-1 rounded">CMT</span></div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white mb-1">Story: Haritaya Kaydet</h4>
+                                    <p class="text-xs text-slate-400">Kullanıcıları doğrudan Google Haritalar profiline yönlendiren bağlantı (link) kullanımı.<br><span class="text-opet-yellow">CTA:</span> "Rotanızı şimdiden oluşturun, açılış fırsatlarını kaçırmayın."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: KURUMSAL KURALLAR -->
+        <section id="view-kurumsal" class="view-section hidden animate-fade-in">
+            <div class="glass p-6 sm:p-8 md:p-12">
+                <div class="inline-block px-3 py-1 bg-white/5 border border-white/10 text-slate-300 font-bold text-xs uppercase tracking-widest rounded mb-6">Bayi Dijital Kılavuzu</div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-brand text-white mb-4">Opet Kuralları & Sivas Vizyonu</h1>
+                <p class="text-base sm:text-lg leading-relaxed text-slate-400 mb-10 font-light max-w-3xl">
+                    Sivas'ta akaryakıt denildiğinde akla gelen ilk istasyon olmayı hedeflerken, Opet Genel Müdürlüğü'nün (Franchise) belirlediği kurumsal kırmızı çizgilere %100 uymalıyız.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                    <!-- Kırmızı Çizgiler (Yapılmaması Gerekenler) -->
+                    <div class="glass-card bg-red-900/10 border-l-4 border-l-red-500 p-6 sm:p-8 hover:border-red-500/50">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center text-red-400 font-bold border border-red-500/30">X</div>
+                            <h3 class="font-brand font-bold text-lg text-red-400 uppercase tracking-wide">Yapılmaması Gerekenler</h3>
+                        </div>
+                        <ul class="space-y-4 text-sm text-slate-300 font-light">
+                            <li class="flex items-start"><span class="mr-3 text-red-500 font-bold mt-0.5">•</span> Opet logosunun kurumsal rengini (Lacivert/Sarı) veya oranlarını bozmak.</li>
+                            <li class="flex items-start"><span class="mr-3 text-red-500 font-bold mt-0.5">•</span> Merkezden bağımsız, markayı ulusal çapta bağlayıcı indirim veya puan kampanyaları uydurmak.</li>
+                            <li class="flex items-start"><span class="mr-3 text-red-500 font-bold mt-0.5">•</span> Kurumsal görsellerin üzerine amatör metinler veya fiyat etiketleri eklemek.</li>
+                            <li class="flex items-start"><span class="mr-3 text-red-500 font-bold mt-0.5">•</span> Sosyal medya hesaplarında siyasi, dini veya ayrıştırıcı içerikler paylaşmak.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Yeşil Çizgiler (Yapılması Gerekenler) -->
+                    <div class="glass-card bg-emerald-900/10 border-l-4 border-l-emerald-500 p-6 sm:p-8 hover:border-emerald-500/50">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold border border-emerald-500/30">✓</div>
+                            <h3 class="font-brand font-bold text-lg text-emerald-400 uppercase tracking-wide">Odaklanmamız Gerekenler</h3>
+                        </div>
+                        <ul class="space-y-4 text-sm text-slate-300 font-light">
+                            <li class="flex items-start"><span class="mr-3 text-emerald-500 font-bold mt-0.5">•</span> <strong class="text-white font-medium mr-1">Temiz Tuvalet:</strong> Opet'in en güçlü silahını kendi hijyen konseptimizle birleştirmek.</li>
+                            <li class="flex items-start"><span class="mr-3 text-emerald-500 font-bold mt-0.5">•</span> <strong class="text-white font-medium mr-1">Premium Ekip:</strong> Sivas'a hizmet edecek güler yüzlü personelimizin kalitesini müşterilere hissettirmek.</li>
+                            <li class="flex items-start"><span class="mr-3 text-emerald-500 font-bold mt-0.5">•</span> <strong class="text-white font-medium mr-1">Ultramarket:</strong> Fırından yeni çıkmış taze ürünleri ve sıcak kahve seçeneklerini duyurmak.</li>
+                            <li class="flex items-start"><span class="mr-3 text-emerald-500 font-bold mt-0.5">•</span> <strong class="text-white font-medium mr-1">Lokasyon Vurgusu:</strong> Sivaslılar ve transit yolcular için haritada kusursuz bir "tek durak" algısı yaratmak.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 rounded-xl bg-gradient-to-r from-blue-900/40 to-slate-900/60 border border-opet-blue-light/30 shadow-[0_0_20px_rgba(37,99,235,0.15)]">
+                    <h4 class="font-brand text-xl sm:text-2xl text-opet-yellow mb-4 text-glow-yellow">Meka Petrol Manifestosu</h4>
+                    <p class="text-sm sm:text-base font-light leading-relaxed italic border-l-2 border-opet-yellow pl-4 text-slate-300">
+                        "Sivas Meka Petrol olarak, Opet'in Türkiye çapındaki kusursuz hizmet anlayışına, Sivas'ın gücünü ve misafirperverliğini ekliyoruz. Aracınız için en kaliteli yakıtı sunarken; aileniz için pırıl pırıl tuvaletler ve taptaze market ürünleriyle, yolculuğunuzun en keyifli molası olmak için buradayız. Biz, Sivas'ın en iyisiyiz."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: HARITA & SEO -->
+        <section id="view-harita" class="view-section hidden animate-fade-in">
+            <div class="glass p-6 sm:p-8 md:p-12">
+                <div class="inline-block px-3 py-1 bg-white/5 border border-white/10 text-slate-300 font-bold text-xs uppercase tracking-widest rounded mb-6">GEO (Harita) Optimizasyonu</div>
+                <h1 class="text-3xl sm:text-4xl font-brand text-white mb-4">Akaryakıtta %85 Kuralı</h1>
+                <p class="text-base text-slate-400 mb-10 font-light max-w-3xl">
+                    Açılış gününden itibaren en kritik vitrinimiz sosyal medya değil, <strong>Google Haritalar</strong> olacaktır. Sürücülerin %85'i yakıt alacağı yeri yoldayken arama yaparak bulur. Sivas'ta en üst sırada yer almak için stratejik planımız:
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-card p-6 flex flex-col group">
+                        <div class="text-opet-blue-light mb-6 bg-blue-500/10 w-16 h-16 flex items-center justify-center rounded-full group-hover:scale-110 transition-transform border border-blue-500/20">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <h3 class="font-brand font-bold text-lg mb-3 text-white">Doğru İsim & Altyapı</h3>
+                        <p class="text-sm text-slate-400 font-light leading-relaxed">Harita profil ismi sadece "Opet" değil, <span class="text-white">"Opet - Meka Petrol Sivas"</span> olmalıdır. Market, temiz tuvalet ve engelli erişimi gibi özellikler profile eksiksiz işlenmelidir.</p>
+                    </div>
+                    
+                    <div class="glass-card p-6 flex flex-col group border-opet-yellow/20">
+                        <div class="text-opet-yellow mb-6 bg-yellow-500/10 w-16 h-16 flex items-center justify-center rounded-full group-hover:scale-110 transition-transform border border-yellow-500/20 shadow-[0_0_15px_rgba(255,198,39,0.2)]">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                        </div>
+                        <h3 class="font-brand font-bold text-lg mb-3 text-white">NFC Temassız Yorumlar</h3>
+                        <p class="text-sm text-slate-400 font-light leading-relaxed">Açılışla birlikte yazar kasaya yerleştirilecek NFC panoları sayesinde, müşterilerin telefonlarını yaklaştırarak saniyeler içinde 5 yıldız vermesi sağlanacaktır.</p>
+                    </div>
+
+                    <div class="glass-card p-6 flex flex-col group">
+                        <div class="text-purple-400 mb-6 bg-purple-500/10 w-16 h-16 flex items-center justify-center rounded-full group-hover:scale-110 transition-transform border border-purple-500/20">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h3 class="font-brand font-bold text-lg mb-3 text-white">Açılış Sonrası Görseller</h3>
+                        <p class="text-sm text-slate-400 font-light leading-relaxed">Tesis açıldığında yapay zekâ görselleri silinecek; istasyonun gece aydınlatılmış hali, gerçek ve tertemiz tuvaletler ile market fotoğrafları harita profiline yüklenecektir.</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-white/10 pt-8">
+                    <h2 class="text-xl font-brand font-bold mb-4 text-white">Lokal SEO (Örnek Yanıt Şablonu)</h2>
+                    <p class="text-sm text-slate-400 mb-6 font-light">Gelen 5 yıldızlı değerlendirmelere yalnızca "Teşekkürler" denilmeyecek; algoritmayı beslemek adına Sivas ile ilgili anahtar kelimeler cümle aralarına serpiştirilecektir.</p>
+                    
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="px-3 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs rounded-full">Sivas Opet</span>
+                        <span class="px-3 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs rounded-full">Temiz Tuvalet Sivas</span>
+                        <span class="px-3 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs rounded-full">Sivas 7/24 Açık Market</span>
+                        <span class="px-3 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs rounded-full">Meka Petrol</span>
+                    </div>
+
+                    <div class="bg-blue-900/20 p-5 rounded-lg border-l-4 border-opet-blue-light text-sm text-blue-200 font-light">
+                        <strong class="text-white font-medium block mb-2">Örnek Yorum Yanıtı:</strong>
+                        "Değerli yorumunuz için teşekkür ederiz Ahmet Bey. Sivas Opet istasyonları arasında Meka Petrol olarak sizlere en temiz tuvaletleri ve taptaze market ürünlerini sunmaktan gurur duyuyoruz. Sivas'tan geçerken tekrar bekleriz!"
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: HUNI & KPI -->
+        <section id="view-huni" class="view-section hidden animate-fade-in">
+            <div class="glass p-6 sm:p-8 md:p-12">
+                <div class="inline-block px-3 py-1 bg-white/5 border border-white/10 text-slate-300 font-bold text-xs uppercase tracking-widest rounded mb-6">Büyüme Metrikleri</div>
+                <h1 class="text-3xl sm:text-4xl font-brand text-white mb-4">Geri Dönüşüm Hunisi</h1>
+                <p class="text-base text-slate-400 mb-10 font-light max-w-3xl">
+                    Dijital lansmanımız yalnızca sosyal medyada beğeni almak için değil; lansman sonrasında Sivaslı sürücüleri <strong>"haritada rotayı Meka Petrol'e çevirmeye"</strong> ikna etmek amacıyla tasarlanmıştır.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16">
+                    <div>
+                        <h2 class="text-xl font-brand font-bold mb-8 text-white">Müşteri Yolculuğu Akışı</h2>
+                        <div class="flex flex-col space-y-0 relative">
+                            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/10 transform -translate-x-1/2 z-0"></div>
+                            
+                            <div class="glass-card p-6 relative z-10 text-center mb-8 border-opet-blue-light/50 shadow-[0_0_15px_rgba(37,99,235,0.2)]">
+                                <h3 class="font-bold text-opet-blue-light uppercase text-sm mb-2 tracking-wide">1. Farkındalık (Lansman Kampanyası)</h3>
+                                <p class="text-slate-400 text-xs font-light">Sivas'ta yaşayan bir kullanıcının, yapay zekâ destekli "Çok Yakında Sivas'ın En İyisi Geliyor" reklamlarımızı görmesi ve markamızı zihnine kazıması.</p>
+                            </div>
+                            
+                            <div class="glass-card p-6 relative z-10 text-center mb-8 border-opet-yellow/50 shadow-[0_0_15px_rgba(255,198,39,0.15)]">
+                                <h3 class="font-bold text-opet-yellow uppercase text-sm mb-2 tracking-wide">2. Karar Anı (Google Araması)</h3>
+                                <p class="text-slate-400 text-xs font-light">Sürücünün yakıtı azaldığında "Sivas Opet" araması yapması ve önceden yaratılan "Meka Petrol mükemmelmiş" algısının devreye girmesi.</p>
+                            </div>
+
+                            <div class="glass-card bg-gradient-to-r from-blue-900/60 to-slate-900/80 p-6 relative z-10 text-center border-opet-blue-light">
+                                <h3 class="font-bold text-white uppercase text-sm mb-2 tracking-wide text-glow-blue">3. Dönüşüm (Yol Tarifi Al)</h3>
+                                <p class="text-blue-200 text-xs font-light">Kullanıcının harita üzerinden "Yol Tarifi Al" butonuna tıklaması ve fiziki olarak Meka Petrol Opet istasyonuna giriş yapması.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-brand font-bold mb-8 text-white">Açılış Sonrası Aylık Hedefler (%)</h2>
+                        <div class="glass-card p-6 h-[350px]">
+                            <canvas id="kpiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#040814] text-white py-10 mt-auto border-t border-white/5 relative overflow-hidden">
+        <!-- Glow effects in footer -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-opet-yellow to-transparent opacity-50"></div>
+        <div class="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[300px] h-[100px] bg-opet-blue-light rounded-full blur-[100px] opacity-20"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 text-center relative z-10">
+            <span class="font-brand font-bold text-2xl tracking-wide mb-1 block">MEKA PETROL <span class="text-opet-yellow">OPET</span></span>
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-3 font-light">Sivas Dijital Lansman & Strateji Raporu</p>
+            
+            <!-- Mui Medya İmza Alanı -->
+            <div class="mt-8 pt-6 border-t border-white/5 inline-flex flex-col items-center justify-center">
+                <span class="text-[8px] text-slate-500 uppercase tracking-widest font-light mb-1.5">Strateji & Tasarım</span>
+                <span class="text-xs sm:text-sm text-slate-300 font-medium tracking-widest flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-opet-blue-light animate-pulse shadow-[0_0_10px_rgba(37,99,235,0.8)]"></span>
+                    MUI MEDYA STRATEJİ SUNUMU
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const appState = {
+            currentView: 'lansman'
+        };
+
+        let kpiChartInstance = null;
+
+        function initKPIChart() {
+            if (kpiChartInstance) kpiChartInstance.destroy();
+            
+            const ctx = document.getElementById('kpiChart').getContext('2d');
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#94A3B8'; // Slate 400 for dark mode
+            
+            kpiChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Harita Gör.', 'Yol Tarifi', '5 Yıldız Artışı', 'Profil Ziyareti'],
+                    datasets: [{
+                        label: 'Aylık Artış Hedefi (%)',
+                        data: [45, 30, 25, 40],
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.8)',  // Blue
+                            'rgba(255, 198, 39, 0.8)', // Yellow
+                            'rgba(148, 163, 184, 0.6)',// Slate
+                            'rgba(168, 85, 247, 0.7)'  // Purple
+                        ],
+                        borderColor: [
+                            'rgba(37, 99, 235, 1)',
+                            'rgba(255, 198, 39, 1)',
+                            'rgba(148, 163, 184, 1)',
+                            'rgba(168, 85, 247, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { family: "'Inter', sans-serif", size: 13, weight: '600' },
+                            bodyFont: { family: "'Inter', sans-serif", size: 12 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return '%' + context.parsed.y + ' Artış Hedefi';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                            ticks: { font: { size: 11 }, callback: function(value){ return '%' + value; } }
+                        },
+                        x: { 
+                            grid: { display: false, drawBorder: false },
+                            ticks: {
+                                font: { size: 11, weight: '500' },
+                                color: '#E2E8F0' // Light text
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function switchTab(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('animate-fade-in');
+            });
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            const activeView = document.getElementById(`view-${viewId}`);
+            activeView.classList.remove('hidden');
+            // Tetikleyici animasyon için küçük bir timeout
+            setTimeout(() => activeView.classList.add('animate-fade-in'), 10);
+            
+            document.getElementById(`btn-${viewId}`).classList.add('active');
+            
+            appState.currentView = viewId;
+
+            if (viewId === 'huni') {
+                setTimeout(() => initKPIChart(), 100);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Re-render chart text on resize if on KPI tab
+            window.addEventListener('resize', () => {
+                if (appState.currentView === 'huni') {
+                    initKPIChart();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
